@@ -11,10 +11,6 @@ public interface ChangeAccountInfoUseCase {
     void changeName(Long userId, String name);
     void changeSurname(Long userId, String surname);
 
-    void changePhoneNumber(Long userId, String phoneNumber);
-
-    void changePassword(Long userId, String password);
-
     void changeStatus(Long userId, Status status);
 
     void changeEmail(Long userId, String email);
