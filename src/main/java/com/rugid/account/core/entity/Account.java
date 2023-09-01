@@ -21,7 +21,6 @@ import java.util.Objects;
 @BatchSize(size = 20)
 public class Account extends AbstractEntity<Long> {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     protected String phoneNumber;
     protected String name, surname;

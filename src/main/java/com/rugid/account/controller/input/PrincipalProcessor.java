@@ -1,4 +1,4 @@
-package com.rugid.account.controller;
+package com.rugid.account.controller.input;
 
 import com.rugid.account.dto.input.jwt.AccountDetails;
 import com.rugid.account.exception.InvalidPrincipalException;

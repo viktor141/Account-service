@@ -1,7 +1,5 @@
-package com.rugid.account.controller;
+package com.rugid.account.controller.input;
 
-import com.google.common.io.Files;
-import com.rugid.account.dto.input.ChangeAvatarRequest;
 import com.rugid.account.dto.output.AccountResponse;
 import com.rugid.account.port.input.ChangeAccountInfoUseCase;
 import com.rugid.account.port.input.DeleteAccountEntityUseCase;
@@ -23,9 +21,8 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;
-import java.util.Objects;
 
-import static com.rugid.account.controller.PrincipalProcessor.getId;
+import static com.rugid.account.controller.input.PrincipalProcessor.getId;
 
 @RestController
 @RequestMapping(value = "/account", produces = MimeTypeUtils.APPLICATION_JSON_VALUE)
@@ -35,7 +32,6 @@ public class AccountEndpoint {
 
     private final ChangeAccountInfoUseCase changeAccountInfoUseCase;
     private final GetAccountInfoEntityUseCase getAccountInfoUseCase;
-    private final DeleteAccountEntityUseCase deleteAccountUseCase;
 
     protected AccountEndpoint(
             ChangeAccountInfoUseCase changeAccountInfoUseCase,
@@ -43,7 +39,6 @@ public class AccountEndpoint {
             DeleteAccountEntityUseCase deleteAccountUseCase) {
         this.changeAccountInfoUseCase = changeAccountInfoUseCase;
         this.getAccountInfoUseCase = getAccountInfoUseCase;
-        this.deleteAccountUseCase = deleteAccountUseCase;
     }
 
     @PreAuthorize("hasAuthority('SCOPE_PROFILE:MODIFY_BASIC') and authentication.principal.isEnabled()")
@@ -70,26 +65,12 @@ public class AccountEndpoint {
     }
 
     @PreAuthorize("hasAuthority('SCOPE_PROFILE:MODIFY_BASIC') and authentication.principal.isEnabled()")
-    @PatchMapping(path = "/avatar", consumes = {"multipart/form-data"})
+    @PatchMapping(path = "/avatar")
     public ResponseEntity<Void> changeProfilePicture(
-            @RequestParam(name = "url", required = false) URL picture,
-            @ModelAttribute @RequestBody(required = false) ChangeAvatarRequest requestBody,
-            @AuthenticationPrincipal Object principal) throws Exception {
-        if (requestBody == null && picture == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-        if (requestBody != null && requestBody.file() != null && !requestBody.file().isEmpty()) {
-            changeAccountInfoUseCase.changeProfilePicture(
-                    getId(principal),
-                    requestBody.file().getInputStream(),
-                    Files.getFileExtension(
-                            Objects.requireNonNull(
-                                    requestBody.file()
-                                            .getOriginalFilename(),
-                                    "Must provide file with name including extension")));
-        } else {
-            changeAccountInfoUseCase.changeProfilePicture(getId(principal), picture);
-        }
+            @RequestParam(name = "url") URL picture,
+            @AuthenticationPrincipal Object principal) {
+        changeAccountInfoUseCase.changeProfilePicture(
+                getId(principal), picture);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -119,13 +100,5 @@ public class AccountEndpoint {
         changeAccountInfoUseCase.changeDateOfBirth(getId(principal), dateOfBirth);
         return new ResponseEntity<>(HttpStatus.OK);
     }
-
-    @PreAuthorize("hasAuthority('ROLE_ADMIN') and authentication.principal.isEnabled()")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAccount(@PathVariable Long id) {
-        deleteAccountUseCase.delete(id);
-        return ResponseEntity.ok().build();
-    }
-
 }
 

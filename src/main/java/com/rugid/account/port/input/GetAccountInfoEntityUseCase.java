@@ -6,7 +6,6 @@ import java.util.List;
 
 public interface GetAccountInfoEntityUseCase {
     Account getByPhoneNumber(String phoneNumber);
-
     Account getById(Long id);
     List<Account> getAllByIds(List<Long> ids);
     List<Account> getAll();

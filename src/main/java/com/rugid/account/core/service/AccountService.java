@@ -1,31 +1,55 @@
 package com.rugid.account.core.service;
 
 import com.rugid.account.core.entity.Account;
-import com.rugid.account.core.entity.Status;
+import com.rugid.account.dto.input.AccountKafkaDto;
 import com.rugid.account.port.input.ChangeAccountInfoUseCase;
 import com.rugid.account.port.input.CreateAccountUseCase;
 import com.rugid.account.port.input.DeleteAccountEntityUseCase;
 import com.rugid.account.port.input.GetAccountInfoEntityUseCase;
 import com.rugid.account.port.output.AccountOutputManager;
+import com.rugid.account.port.output.GRPCOutputManager;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.KafkaException;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
 
-import java.io.InputStream;
 import java.net.URL;
-import java.util.*;
+import java.util.Date;
+import java.util.List;
 
+@Slf4j
 public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccountInfoUseCase,
-        CreateAccountUseCase, DeleteAccountEntityUseCase{
+        CreateAccountUseCase, DeleteAccountEntityUseCase {
 
     private final AccountOutputManager accountOutputManager;
+    private final GRPCOutputManager grpcOutputManager;
 
-    public AccountService(AccountOutputManager accountOutputManager) {
+    public AccountService(AccountOutputManager accountOutputManager, GRPCOutputManager grpcOutputManager) {
         this.accountOutputManager = accountOutputManager;
+        this.grpcOutputManager = grpcOutputManager;
     }
-//    private final FileOutputManager fileOutputManager;
-//    public AccountService(AccountOutputManager accountOutputManager, FileOutputManager fileOutputManager;) {
-//        this.accountOutputManager = accountOutputManager;
-//        this.fileOutputManager = fileOutputManager;
-//    }
+
+
+    @KafkaListener(topics = "${spring.kafka.topik}")
+    public void getAccountFromKafka(@Payload AccountKafkaDto accountKafkaDto,
+                                    @Header(KafkaHeaders.LISTENER_INFO) String info) {
+        if (info.equals("CREATE")) {
+            createAccount(accountKafkaDto);
+        }
+        if (info.equals("UPDATE")) {
+            changeBasicInfo(accountKafkaDto);
+        }
+        if (info.equals("DELETE")) {
+            delete(accountKafkaDto.id());
+        } else {
+            String exeption = "Unsupported header";
+            log.error(exeption);
+            throw new KafkaException("Unsupported header");
+        }
+    }
 
     @Override
     @Transactional
@@ -46,14 +70,6 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
 
     @Override
     @Transactional
-    public void changeStatus(Long userId, Status status) {
-        final Account account = accountOutputManager.getById(userId);
-        account.setStatus(status);
-        accountOutputManager.save(account);
-    }
-
-    @Override
-    @Transactional
     public void changeEmail(Long userId, String email) {
         final Account account = accountOutputManager.getById(userId);
         account.setEmail(email);
@@ -68,35 +84,27 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
         accountOutputManager.save(account);
     }
 
-    @Override
-    public void changeProfilePicture(Long userId, URL picture) throws Exception {
-
+    @Transactional
+    public void changeBasicInfo(AccountKafkaDto dto) {
+        Account account = accountOutputManager.getById(dto.id());
+        if (!account.getPhoneNumber().equals(dto.phoneNumber())) {
+            account.setPhoneNumber(account.getPhoneNumber());
+        }
+        if (!account.getStatus().equals(dto.status())) {
+            account.setStatus(dto.status());
+        }
+        accountOutputManager.save(account);
     }
 
     @Override
-    public void changeProfilePicture(Long userId, InputStream image, String extension) {
-
+    public void changeProfilePicture(Long userId, URL picture) {
+        Account account = getById(userId);
+        if (account.getProfilePicture() != null) {
+            grpcOutputManager.sendDeletePictureMessage(account.getProfilePicture());
+        }
+        account.setProfilePicture(picture);
+        accountOutputManager.save(account);
     }
-
-//    @Override
-//    @Transactional
-//    public void changeProfilePicture(Long userId, URL picture) throws Exception {
-//        final Account account = accountOutputManager.getById(userId);
-//        account.setProfilePicture(fileOutputManager.download(picture));
-//        accountOutputManager.save(account);
-//    }
-//
-//    @Override
-//    @Transactional
-//    public void changeProfilePicture(Long userId, InputStream image, String extension) {
-//        final Account account = accountOutputManager.getById(userId);
-//        try {
-//            account.setProfilePicture(fileOutputManager.save(image, extension));
-//        } catch (IOException e) {
-//            throw new IllegalStateException("Couldn't save the image", e);
-//        }
-//        accountOutputManager.save(account);
-//    }
 
     @Override
     @Transactional
@@ -116,11 +124,6 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
         return accountOutputManager.getAll();
     }
 
-//    @Override
-//    public List<Account> getAll(SearchParameters searchParameters) {
-//        return accountOutputManager.getAll(searchParameters);
-//    }
-
     @Override
     public List<Account> getAllByIds(List<Long> ids) {
         return accountOutputManager.getAllByIds(ids);
@@ -129,16 +132,28 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
 
     @Override
     public Account getByPhoneNumber(String phoneNumber) {
-        return accountOutputManager.getByPhoneNumber(phoneNumber)
-                .orElseThrow(() -> new NoSuchElementException(String.format(
-                        "Account with phone number %s not found",
-                        phoneNumber)));
+        return accountOutputManager.getByPhoneNumber(phoneNumber);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
+        Account account = accountOutputManager.getById(id);
+        if (account.getProfilePicture() != null) {
+            grpcOutputManager.sendDeletePictureMessage(account.getProfilePicture());
+        }
         accountOutputManager.delete(id);
     }
 
+    @Override
+    @Transactional
+    public void createAccount(AccountKafkaDto accountKafkaDto) {
+        if (accountOutputManager.exist(accountKafkaDto.id())) {
+            accountOutputManager.save(
+                    new Account(accountKafkaDto.id(),
+                            accountKafkaDto.phoneNumber()
+                    )
+            );
+        }
+    }
 }
