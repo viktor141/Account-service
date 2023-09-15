@@ -32,12 +32,14 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 	implementation 'org.flywaydb:flyway-core'
 	implementation('org.springframework.cloud:spring-cloud-starter-netflix-eureka-client') {
 		exclude group: 'org.springframework.cloud', module: 'spring-cloud-starter-ribbon'
 		exclude group: 'com.netflix.ribbon', module: 'ribbon-eureka'
 	}
 	implementation 'org.springframework.kafka:spring-kafka'
+	implementation 'org.testcontainers:kafka:1.18.3'
 	testImplementation 'org.projectlombok:lombok:1.18.28'
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'org.postgresql:postgresql'

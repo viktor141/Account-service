@@ -11,7 +11,7 @@ spring:
     config:
       enabled: false
   kafka:
-    bootstrap-servers: "kafka:9092"
+    bootstrap-servers: "localhost:9092"
     consumer:
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
@@ -20,9 +20,8 @@ spring:
             value:
               delegate:
                 class: org.springframework.kafka.support.serializer.JsonDeserializer
-      group-id: 2
   datasource:
-    url: jdbc:postgresql://postgres:5432/account
+    url: jdbc:postgresql://localhost:5434/account
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
@@ -31,7 +30,11 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:7070/realms/rugid
 eureka:
   instance:
     preferIpAddress: true
@@ -39,7 +42,7 @@ eureka:
     registerWithEureka: true
     fetchRegistry: true
     serviceUrl:
-      defaultZone: http://discovery-service:2000/eureka/
+      defaultZone: http://localhost:2000/eureka/
 
 grpc:
-  server: "media-service:8083"
+  server: "localhost:8083"

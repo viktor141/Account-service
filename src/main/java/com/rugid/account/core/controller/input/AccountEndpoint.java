@@ -1,8 +1,7 @@
-package com.rugid.account.controller.input;
+package com.rugid.account.core.controller.input;
 
 import com.rugid.account.dto.output.AccountResponse;
 import com.rugid.account.port.input.ChangeAccountInfoUseCase;
-import com.rugid.account.port.input.DeleteAccountEntityUseCase;
 import com.rugid.account.port.input.GetAccountInfoEntityUseCase;
 import com.rugid.account.validation.Patterns;
 import jakarta.transaction.Transactional;
@@ -22,7 +21,7 @@ import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;
 
-import static com.rugid.account.controller.input.PrincipalProcessor.getId;
+import static com.rugid.account.core.controller.input.PrincipalProcessor.getId;
 
 @RestController
 @RequestMapping(value = "/account", produces = MimeTypeUtils.APPLICATION_JSON_VALUE)
@@ -35,8 +34,7 @@ public class AccountEndpoint {
 
     protected AccountEndpoint(
             ChangeAccountInfoUseCase changeAccountInfoUseCase,
-            GetAccountInfoEntityUseCase getAccountInfoUseCase,
-            DeleteAccountEntityUseCase deleteAccountUseCase) {
+            GetAccountInfoEntityUseCase getAccountInfoUseCase) {
         this.changeAccountInfoUseCase = changeAccountInfoUseCase;
         this.getAccountInfoUseCase = getAccountInfoUseCase;
     }

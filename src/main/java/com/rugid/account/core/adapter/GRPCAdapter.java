@@ -6,14 +6,16 @@ import com.rugid.account.port.output.GRPCOutputManager;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.net.URL;
 @Slf4j
 public class GRPCAdapter implements GRPCOutputManager {
 
-    @Value("${grpc.server}")
-    String mediaServer;
+    private final String mediaServer;
+
+    public GRPCAdapter(String mediaServer) {
+        this.mediaServer = mediaServer;
+    }
 
     @Override
     public void sendDeletePictureMessage(URL url) {

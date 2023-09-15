@@ -1,4 +1,4 @@
-package com.rugid.account.controller.output;
+package com.rugid.account.core.controller.output;
 
 import com.rugid.account.dto.input.ErrorInformationResponse;
 import com.rugid.account.exception.EntityNotFoundException;
@@ -15,7 +15,6 @@ import java.util.Arrays;
 
 @RestControllerAdvice
 @Slf4j
-@PropertySource("../../application.yaml")
 public class ExceptionHandlerController {
 
     public ExceptionHandlerController(@Value("${spring.profiles.active}") String[] profiles) {

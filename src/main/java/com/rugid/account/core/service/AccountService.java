@@ -33,7 +33,7 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
     }
 
 
-    @KafkaListener(topics = "${spring.kafka.topik}")
+    @KafkaListener(topics = "auth_details", groupId = "1")
     public void getAccountFromKafka(@Payload AccountKafkaDto accountKafkaDto,
                                     @Header(KafkaHeaders.LISTENER_INFO) String info) {
         if (info.equals("CREATE")) {
@@ -129,7 +129,6 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
         return accountOutputManager.getAllByIds(ids);
     }
 
-
     @Override
     public Account getByPhoneNumber(String phoneNumber) {
         return accountOutputManager.getByPhoneNumber(phoneNumber);
@@ -148,7 +147,7 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
     @Override
     @Transactional
     public void createAccount(AccountKafkaDto accountKafkaDto) {
-        if (accountOutputManager.exist(accountKafkaDto.id())) {
+        if (!accountOutputManager.exist(accountKafkaDto.id())) {
             accountOutputManager.save(
                     new Account(accountKafkaDto.id(),
                             accountKafkaDto.phoneNumber()
