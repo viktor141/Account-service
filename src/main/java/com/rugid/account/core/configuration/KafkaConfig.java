@@ -1,7 +1,6 @@
 package com.rugid.account.core.configuration;
 
-import com.rugid.account.dto.input.AccountKafkaDto;
-import lombok.val;
+import com.rugid.account.dto.input.AuthDetails;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -38,13 +37,13 @@ public class KafkaConfig {
     }
 
     @Bean
-    public ConsumerFactory<Long, AccountKafkaDto> userConsumerFactory() {
+    public ConsumerFactory<Long, AuthDetails> userConsumerFactory() {
         return new DefaultKafkaConsumerFactory<>(consumerUserConfig());
     }
 
     @Bean
     public KafkaListenerContainerFactory userKafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<Long, AccountKafkaDto> factory;
+        ConcurrentKafkaListenerContainerFactory<Long, AuthDetails> factory;
         factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(userConsumerFactory());
         factory.setConcurrency(4);

@@ -1,7 +1,7 @@
 package com.rugid.account.core.service;
 
 import com.rugid.account.core.entity.Account;
-import com.rugid.account.dto.input.AccountKafkaDto;
+import com.rugid.account.dto.input.AuthDetails;
 import com.rugid.account.port.input.ChangeAccountInfoUseCase;
 import com.rugid.account.port.input.CreateAccountUseCase;
 import com.rugid.account.port.input.DeleteAccountEntityUseCase;
@@ -34,16 +34,16 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
 
 
     @KafkaListener(topics = "auth_details", groupId = "1")
-    public void getAccountFromKafka(@Payload AccountKafkaDto accountKafkaDto,
+    public void getAccountFromKafka(@Payload AuthDetails authDetails,
                                     @Header(KafkaHeaders.LISTENER_INFO) String info) {
         if (info.equals("CREATE")) {
-            createAccount(accountKafkaDto);
+            createAccount(authDetails);
         }
         if (info.equals("UPDATE")) {
-            changeBasicInfo(accountKafkaDto);
+            changeBasicInfo(authDetails);
         }
         if (info.equals("DELETE")) {
-            delete(accountKafkaDto.id());
+            delete(authDetails.id());
         } else {
             String exeption = "Unsupported header";
             log.error(exeption);
@@ -85,7 +85,7 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
     }
 
     @Transactional
-    public void changeBasicInfo(AccountKafkaDto dto) {
+    public void changeBasicInfo(AuthDetails dto) {
         Account account = accountOutputManager.getById(dto.id());
         if (!account.getPhoneNumber().equals(dto.phoneNumber())) {
             account.setPhoneNumber(account.getPhoneNumber());
@@ -146,11 +146,11 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
 
     @Override
     @Transactional
-    public void createAccount(AccountKafkaDto accountKafkaDto) {
-        if (!accountOutputManager.exist(accountKafkaDto.id())) {
+    public void createAccount(AuthDetails authDetails) {
+        if (!accountOutputManager.exist(authDetails.id())) {
             accountOutputManager.save(
-                    new Account(accountKafkaDto.id(),
-                            accountKafkaDto.phoneNumber()
+                    new Account(authDetails.id(),
+                            authDetails.phoneNumber()
                     )
             );
         }
