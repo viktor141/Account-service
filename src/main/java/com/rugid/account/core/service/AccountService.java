@@ -10,11 +10,7 @@ import com.rugid.account.port.output.AccountOutputManager;
 import com.rugid.account.port.output.GRPCOutputManager;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.KafkaException;
-import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.support.KafkaHeaders;
-import org.springframework.messaging.handler.annotation.Header;
-import org.springframework.messaging.handler.annotation.Payload;
+
 
 import java.net.URL;
 import java.util.Date;
@@ -32,24 +28,6 @@ public class AccountService implements GetAccountInfoEntityUseCase, ChangeAccoun
         this.grpcOutputManager = grpcOutputManager;
     }
 
-
-    @KafkaListener(topics = "auth_details", groupId = "1")
-    public void getAccountFromKafka(@Payload AuthDetails authDetails,
-                                    @Header(KafkaHeaders.LISTENER_INFO) String info) {
-        if (info.equals("CREATE")) {
-            createAccount(authDetails);
-        }
-        if (info.equals("UPDATE")) {
-            changeBasicInfo(authDetails);
-        }
-        if (info.equals("DELETE")) {
-            delete(authDetails.id());
-        } else {
-            String exeption = "Unsupported header";
-            log.error(exeption);
-            throw new KafkaException("Unsupported header");
-        }
-    }
 
     @Override
     @Transactional

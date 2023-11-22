@@ -10,16 +10,6 @@ spring:
   cloud:
     config:
       enabled: false
-  kafka:
-    bootstrap-servers: "localhost:9092"
-    consumer:
-      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
-      properties:
-        spring:
-          deserializer:
-            value:
-              delegate:
-                class: org.springframework.kafka.support.serializer.JsonDeserializer
   datasource:
     url: jdbc:postgresql://localhost:5434/account
     username: postgres
@@ -30,11 +20,6 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://localhost:7070/realms/rugid
 eureka:
   instance:
     preferIpAddress: true

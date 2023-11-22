@@ -39,7 +39,6 @@ public class AccountEndpoint {
         this.getAccountInfoUseCase = getAccountInfoUseCase;
     }
 
-    @PreAuthorize("hasAuthority('SCOPE_PROFILE:MODIFY_BASIC') and authentication.principal.isEnabled()")
     @PatchMapping("/name")
     public ResponseEntity<Void> changeName(
             @RequestParam(name = "name") @Size(max = 50, min = 1) @Pattern(regexp = Patterns.USERNAME) String name,
@@ -48,7 +47,6 @@ public class AccountEndpoint {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasAuthority('SCOPE_PROFILE:MODIFY_BASIC') and authentication.principal.isEnabled()")
     @PatchMapping("/surname")
     public ResponseEntity<Void> changeSurname(
             @RequestParam(name = "surname") @Size(max = 50, min = 1) @Pattern(regexp = Patterns.USERNAME) String surname,
@@ -62,7 +60,6 @@ public class AccountEndpoint {
         return ResponseEntity.ok(AccountResponse.create(getAccountInfoUseCase.getById(getId(principal))));
     }
 
-    @PreAuthorize("hasAuthority('SCOPE_PROFILE:MODIFY_BASIC') and authentication.principal.isEnabled()")
     @PatchMapping(path = "/avatar")
     public ResponseEntity<Void> changeProfilePicture(
             @RequestParam(name = "url") URL picture,
@@ -72,7 +69,6 @@ public class AccountEndpoint {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    @PreAuthorize("hasAuthority('SCOPE_PROFILE:MODIFY_BASIC') and authentication.principal.isEnabled()")
     @PatchMapping("/email")
     public ResponseEntity<Void> changeEmail(
             @RequestParam @Pattern(regexp = Patterns.EMAIL) String email,
@@ -81,7 +77,6 @@ public class AccountEndpoint {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    @PreAuthorize("hasAuthority('SCOPE_PROFILE:MODIFY_BASIC') and authentication.principal.isEnabled()")
     @PatchMapping("/birth")
     public ResponseEntity<Void> changeDateOfBirth(
             @RequestParam("dateOfBirth") String dateOfBirthAsString,
