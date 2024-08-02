@@ -1,0 +1,1 @@
+CREATE INDEX phone_number_idx ON account(phone_number);
