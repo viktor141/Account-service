@@ -24,6 +24,9 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
 eureka:
   instance:
     preferIpAddress: true

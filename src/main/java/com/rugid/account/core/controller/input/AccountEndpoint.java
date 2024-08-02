@@ -1,5 +1,6 @@
 package com.rugid.account.core.controller.input;
 
+import com.rugid.account.core.entity.Account;
 import com.rugid.account.dto.output.AccountResponse;
 import com.rugid.account.port.input.ChangeAccountInfoUseCase;
 import com.rugid.account.port.input.GetAccountInfoEntityUseCase;
@@ -9,7 +10,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.validation.annotation.Validated;
@@ -27,7 +27,7 @@ import static com.rugid.account.core.controller.input.PrincipalProcessor.getId;
 @RequestMapping(value = "/account", produces = MimeTypeUtils.APPLICATION_JSON_VALUE)
 @Transactional
 @Validated
-public class AccountEndpoint {
+public class AccountEndpoint implements AccountEndpointInterface {
 
     private final ChangeAccountInfoUseCase changeAccountInfoUseCase;
     private final GetAccountInfoEntityUseCase getAccountInfoUseCase;
@@ -39,48 +39,48 @@ public class AccountEndpoint {
         this.getAccountInfoUseCase = getAccountInfoUseCase;
     }
 
+    @Override
     @PatchMapping("/name")
     public ResponseEntity<Void> changeName(
             @RequestParam(name = "name") @Size(max = 50, min = 1) @Pattern(regexp = Patterns.USERNAME) String name,
-            @AuthenticationPrincipal Object principal) {
+            @AuthenticationPrincipal Account principal) {
         changeAccountInfoUseCase.changeName(getId(principal), name);
         return ResponseEntity.ok().build();
     }
 
+    @Override
     @PatchMapping("/surname")
     public ResponseEntity<Void> changeSurname(
             @RequestParam(name = "surname") @Size(max = 50, min = 1) @Pattern(regexp = Patterns.USERNAME) String surname,
-            @AuthenticationPrincipal Object principal) {
+            @AuthenticationPrincipal Account principal) {
         changeAccountInfoUseCase.changeSurname(getId(principal), surname);
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping
-    public ResponseEntity<AccountResponse> getAccount(@AuthenticationPrincipal Object principal) {
-        return ResponseEntity.ok(AccountResponse.create(getAccountInfoUseCase.getById(getId(principal))));
-    }
-
+    @Override
     @PatchMapping(path = "/avatar")
     public ResponseEntity<Void> changeProfilePicture(
             @RequestParam(name = "url") URL picture,
-            @AuthenticationPrincipal Object principal) {
+            @AuthenticationPrincipal Account principal) {
         changeAccountInfoUseCase.changeProfilePicture(
                 getId(principal), picture);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Override
     @PatchMapping("/email")
     public ResponseEntity<Void> changeEmail(
             @RequestParam @Pattern(regexp = Patterns.EMAIL) String email,
-            @AuthenticationPrincipal Object principal) {
+            @AuthenticationPrincipal Account principal) {
         changeAccountInfoUseCase.changeEmail(getId(principal), email);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @Override
     @PatchMapping("/birth")
     public ResponseEntity<Void> changeDateOfBirth(
             @RequestParam("dateOfBirth") String dateOfBirthAsString,
-            @AuthenticationPrincipal Object principal) {
+            @AuthenticationPrincipal Account principal) {
         final Date dateOfBirth;
         try {
             dateOfBirth = new SimpleDateFormat("yyyy-MM-dd").parse(dateOfBirthAsString);
@@ -93,5 +93,12 @@ public class AccountEndpoint {
         changeAccountInfoUseCase.changeDateOfBirth(getId(principal), dateOfBirth);
         return new ResponseEntity<>(HttpStatus.OK);
     }
+
+    @Override
+    @GetMapping
+    public ResponseEntity<AccountResponse> getAccount(@AuthenticationPrincipal Account principal) {
+        return ResponseEntity.ok(AccountResponse.create(getAccountInfoUseCase.getById(getId(principal))));
+    }
+
 }
 
