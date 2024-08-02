@@ -20,6 +20,10 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
 eureka:
   instance:
     preferIpAddress: true
@@ -28,6 +32,5 @@ eureka:
     fetchRegistry: true
     serviceUrl:
       defaultZone: http://localhost:2000/eureka/
-
 grpc:
   server: "localhost:8083"
