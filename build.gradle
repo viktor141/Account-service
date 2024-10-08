@@ -34,7 +34,6 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 	implementation 'org.flywaydb:flyway-core'
-	implementation group: 'org.springdoc', name: 'springdoc-openapi-starter-webmvc-ui', version: '2.6.0'
 	implementation('org.springframework.cloud:spring-cloud-starter-netflix-eureka-client') {
 		exclude group: 'org.springframework.cloud', module: 'spring-cloud-starter-ribbon'
 		exclude group: 'com.netflix.ribbon', module: 'ribbon-eureka'
