@@ -35,8 +35,6 @@ public class Account extends AbstractEntity<Long> {
     @Temporal(TemporalType.TIMESTAMP)
     protected Date dateOfBirth;
 
-    @Version
-    protected Long version;
 
     public Account(Long id, String phoneNumber) {
         this.id = id;
