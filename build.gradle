@@ -46,6 +46,20 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.kafka:spring-kafka-test'
 	annotationProcessor 'org.projectlombok:lombok'
+
+	// JWT Dependencies
+	implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+	implementation 'io.jsonwebtoken:jjwt-impl:0.12.3'
+	implementation 'io.jsonwebtoken:jjwt-jackson:0.12.3'
+
+	// Additional utilities for Java 17
+	implementation 'org.apache.commons:commons-lang3:3.13.0'
+
+	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'org.testcontainers:junit-jupiter:1.19.1'
+	testImplementation 'org.testcontainers:postgresql:1.19.1'
+
+	testImplementation 'com.h2database:h2'
 }
 
 
