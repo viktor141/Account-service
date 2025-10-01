@@ -3,6 +3,7 @@ package com.rugid.account.service;
 import com.rugid.account.domain.User;
 import com.rugid.account.repository.UserRepository;
 import com.rugid.account.security.UserPrincipal;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -20,6 +21,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
     
     @Override
+    @Cacheable(value = "users", key = "#username", unless = "#result == null")
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         var user = userRepository.findActiveUserByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
@@ -27,6 +29,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return UserPrincipal.from(user);
     }
     
+    @Cacheable(value = "users", key = "#id", unless = "#result == null")
     public UserDetails loadUserById(Long id) {
         var user = userRepository.findById(id)
                 .filter(User::isEnabled)

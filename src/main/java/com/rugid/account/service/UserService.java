@@ -5,6 +5,7 @@ import com.rugid.account.exception.ForbiddenException;
 import com.rugid.account.exception.UnauthorizedException;
 import com.rugid.account.repository.UserRepository;
 import com.rugid.account.security.UserPrincipal;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -56,6 +57,7 @@ public class UserService {
     }
 
     @Transactional
+    @CacheEvict(value = "users", key = "#userId", beforeInvocation = true)
     public UserDto.ProfileResponse updateProfile(UserDto.ProfileRequest request) {
         var userId = getCurrentUserId();
         var user = userRepository.findById(userId)
