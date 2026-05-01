@@ -17,11 +17,13 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.boot.actuate.health.Health;
+import org.springframework.context.annotation.Profile;
 
 import java.time.Duration;
 
 @Configuration
 @EnableCaching
+@Profile("!test")
 public class RedisConfig {
 
     @Bean
@@ -35,30 +37,20 @@ public class RedisConfig {
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
-        
-        // Настройка сериализации ключей
         template.setKeySerializer(new StringRedisSerializer());
         template.setHashKeySerializer(new StringRedisSerializer());
-        
-        // Настройка сериализации значений по умолчанию JSON
         GenericJackson2JsonRedisSerializer jsonSerializer = new GenericJackson2JsonRedisSerializer();
         template.setValueSerializer(jsonSerializer);
         template.setHashValueSerializer(jsonSerializer);
-        
-        // Включение транзакций
         template.setEnableTransactionSupport(true);
-        
         template.afterPropertiesSet();
         return template;
     }
 
     @Bean
     public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-        // Пара сериализации для ключей
         var keyPair = RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer());
-        // JSON по умолчанию для большинства доменных сущностей/DTO
         var jsonPair = RedisSerializationContext.SerializationPair.fromSerializer(new GenericJackson2JsonRedisSerializer());
-        // JDK для кэша пользователей (объекты Spring Security UserDetails)
         var jdkPair = RedisSerializationContext.SerializationPair.fromSerializer(new JdkSerializationRedisSerializer());
 
         RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
@@ -69,7 +61,7 @@ public class RedisConfig {
 
         Map<String, RedisCacheConfiguration> cacheConfigs = new HashMap<>();
         cacheConfigs.put("users", defaultConfig.serializeValuesWith(jdkPair));
-        cacheConfigs.put("accounts", defaultConfig); // JSON
+        cacheConfigs.put("accounts", defaultConfig);
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)

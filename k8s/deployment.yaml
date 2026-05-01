@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rugid-account-service
+  namespace: default
+  labels:
+    app: rugid-account-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rugid-account-service
+  template:
+    metadata:
+      labels:
+        app: rugid-account-service
+    spec:
+      containers:
+        - name: rugid-account-service
+          image: vixtor141/rugid-account-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: rugid-account-config
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rugid-account-secret
+                  key: SPRING_DATASOURCE_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /account/actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /account/actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 150
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rugid-account-service
+  namespace: default
+spec:
+  selector:
+    app: rugid-account-service
+  ports:
+    - port: 8082
+      targetPort: 8080
+      nodePort: 30082
+  type: NodePort

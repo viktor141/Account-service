@@ -39,7 +39,7 @@ services:
       - postgres
       - redis
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5434/account
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/account
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=postgres
       - SPRING_JPA_HIBERNATE_DDL_AUTO=none
